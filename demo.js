@@ -1,7 +1,10 @@
+import { sampleImage } from './samples.js';
+
 const form = document.querySelector('#process-form');
 const input = document.querySelector('#file');
 const preset = document.querySelector('#preset');
 const sampleButton = document.querySelector('#sample');
+const sampleChoice = document.querySelector('#sample-image');
 const status = document.querySelector('#status');
 const gallery = document.querySelector('#gallery');
 const placeholder = document.querySelector('#placeholder');
@@ -115,40 +118,7 @@ form.addEventListener('submit', event => {
   const [file] = input.files;
   if (file) processImage(() => file);
 });
-function sampleImage() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 2240;
-  canvas.height = 1260;
-  const context = canvas.getContext('2d');
-  const sky = context.createLinearGradient(0, 0, 0, 900);
-  sky.addColorStop(0, '#294e86');
-  sky.addColorStop(1, '#f5a66d');
-  context.fillStyle = sky;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = '#ffe9b5';
-  context.beginPath();
-  context.arc(1560, 410, 130, 0, Math.PI * 2);
-  context.fill();
-  const layers = [
-    ['#69789a', 770, 155, 1.4],
-    ['#406787', 920, 205, 3.8],
-    ['#193d58', 1090, 190, 5],
-  ];
-  for (const [color, baseline, amplitude, phase] of layers) {
-    context.beginPath();
-    context.moveTo(0, canvas.height);
-    for (let x = 0; x <= canvas.width; x += 14) {
-      const ridge = Math.abs(Math.sin(x / 359 + phase)) + 0.34 * Math.sin(x / 69 + phase);
-      context.lineTo(x, baseline - amplitude * ridge);
-    }
-    context.lineTo(canvas.width, canvas.height);
-    context.closePath();
-    context.fillStyle = color;
-    context.fill();
-  }
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not generate the sample.')), 'image/jpeg', 0.9);
-  });
-}
 
-sampleButton.addEventListener('click', () => processImage(sampleImage));
+sampleButton.addEventListener('click', () => {
+  processImage(() => sampleImage(sampleChoice.value));
+});

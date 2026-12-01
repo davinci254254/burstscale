@@ -39,7 +39,18 @@
               <p id="preset-description" class="feedback">A square preview and WebP images at up to three widths.</p>
               <div class="upload-actions">
                 <button class="btn-primary" type="submit">Process image</button>
-                <button class="btn-secondary" id="sample" type="button">Try sample image</button>
+              </div>
+              <div class="sample-controls">
+                <label for="sample-image" class="preset-label">Sample image</label>
+                <div class="sample-actions">
+                  <select id="sample-image" name="sample-image">
+                    <option value="landscape">Mountain sunset (landscape)</option>
+                    <option value="city">City at night (portrait)</option>
+                    <option value="botanical">Botanical print (square)</option>
+                    <option value="badge">Small badge (transparent PNG)</option>
+                  </select>
+                  <button class="btn-secondary" id="sample" type="button">Try sample image</button>
+                </div>
               </div>
               <p class="feedback" id="status" role="status"></p>
             </form>

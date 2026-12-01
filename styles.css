@@ -76,7 +76,7 @@ h2 { font-size: 18px; line-height: 1.35; }
 #process-form { margin-top: 16px; }
 .preset-label { display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; }
 #file { display: block; max-width: 100%; font-size: 13px; }
-#file::file-selector-button, #preset {
+#file::file-selector-button, #preset, #sample-image {
   padding: 7px 9px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -87,6 +87,9 @@ h2 { font-size: 18px; line-height: 1.35; }
 .feedback { min-height: 1.5em; margin-top: 8px; color: var(--muted); font-size: 13px; }
 #status[data-error] { color: #ffaaa5; }
 .upload-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 14px; }
+.sample-controls { margin-top: 16px; padding-top: 1px; border-top: 1px solid var(--line); }
+.sample-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#sample-image { max-width: 100%; }
 .btn-primary, .btn-secondary { padding: 8px 11px; border: 1px solid transparent; border-radius: 7px; font-size: 13px; font-weight: 700; }
 .btn-primary { background: var(--accent); color: #0b2b21; }
 .btn-secondary { border-color: var(--line); background: var(--surface); color: var(--text); }
