@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1020">
+  <meta name="description" content="Try BurstScale's image-processing presets in your browser.">
+  <title>BurstScale | Image processing demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="demo.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="logo" href="#demo"><span class="logo-mark" aria-hidden="true">↗</span><span>Burst<span class="highlight">Scale</span></span></a>
+      <nav aria-label="Demo">
+        <a class="nav-link" href="#demo" aria-label="Image processing demo">⇧ <span>Image Processing</span></a>
+      </nav>
+    </aside>
+    <main>
+      <div class="content">
+        <header id="demo" class="heading-row">
+          <div>
+            <h1>BurstScale</h1>
+            <p class="sub">Try the image-processing presets. Your images stay in your browser.</p>
+          </div>
+        </header>
+        <div class="row-two">
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Process an image</h2><p>JPEG, PNG or WebP · up to 10 MiB and 20 megapixels</p></div></div>
+            <form id="process-form">
+              <label for="file" class="preset-label">Image</label>
+              <input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp" required>
+              <label for="preset" class="preset-label">Processing preset</label>
+              <select id="preset" name="preset">
+                <option value="web-gallery">Web Gallery</option>
+                <option value="thumbnail">Thumbnail</option>
+              </select>
+              <p id="preset-description" class="feedback">A square preview and WebP images at up to three widths.</p>
+              <div class="upload-actions">
+                <button class="btn-primary" type="submit">Process image</button>
+                <button class="btn-secondary" id="sample" type="button">Try sample image</button>
+              </div>
+              <p class="feedback" id="status" role="status"></p>
+            </form>
+          </section>
+          <section class="panel" id="results-panel" aria-labelledby="results-title">
+            <div class="panel-heading"><div><h2 id="results-title">Results</h2></div></div>
+            <p class="empty-state" id="placeholder">Process an image to preview and download the results.</p>
+            <div id="gallery" class="output-gallery"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
