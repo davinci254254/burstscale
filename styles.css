@@ -76,7 +76,7 @@ h2 { font-size: 18px; line-height: 1.35; }
 #process-form { margin-top: 16px; }
 .preset-label { display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; }
 #file { display: block; max-width: 100%; font-size: 13px; }
-#file::file-selector-button, #preset, #sample-image {
+#file::file-selector-button, #preset, #sample-image, #effect {
   padding: 7px 9px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -115,3 +115,9 @@ h2 { font-size: 18px; line-height: 1.35; }
   .sidebar nav { gap: 0 13px; }
   .panel { padding: 15px; }
 }
+
+#strength { width: min(100%, 230px); accent-color: var(--accent); }
+#comparison { margin-top: 14px; }
+#comparison-title { margin: 0 0 6px; font-size: 14px; }
+.comparison-images { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.comparison-images img { height: 132px; }

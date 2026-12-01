@@ -1,8 +1,13 @@
+import { adjustableEffects, applyEffect } from './effects.js';
 import { sampleImage } from './samples.js';
 
 const form = document.querySelector('#process-form');
 const input = document.querySelector('#file');
 const preset = document.querySelector('#preset');
+const effect = document.querySelector('#effect');
+const strength = document.querySelector('#strength');
+const comparison = document.querySelector('#comparison');
+const comparisonImages = document.querySelector('#comparison-images');
 const sampleButton = document.querySelector('#sample');
 const sampleChoice = document.querySelector('#sample-image');
 const status = document.querySelector('#status');
@@ -39,7 +44,7 @@ function createVariant(bitmap, name, type, width, height, crop) {
   });
 }
 
-async function variants(file, recipe) {
+async function variants(file, recipe, selectedEffect, level) {
   if (!acceptedTypes.has(file.type)) throw new Error('Choose a JPEG, PNG or WebP image.');
   if (file.size > 10 * 1024 * 1024) throw new Error('Choose an image under 10 MiB.');
   let bitmap;
@@ -50,54 +55,70 @@ async function variants(file, recipe) {
   }
   try {
     if (bitmap.width * bitmap.height > 20_000_000) throw new Error('Choose an image under 20 megapixels.');
-    if (recipe === 'thumbnail') {
-      const ratio = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
-      return [await createVariant(bitmap, 'thumbnail.jpg', 'image/jpeg',
-        Math.max(1, Math.round(bitmap.width * ratio)), Math.max(1, Math.round(bitmap.height * ratio)), false)];
-    }
+    const thumbnail = recipe === 'thumbnail';
+    const ratio = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
     const side = Math.min(256, bitmap.width, bitmap.height);
-    const outputs = [await createVariant(bitmap, 'preview.webp', 'image/webp', side, side, true)];
-    for (const width of [640, 1280, 1920]) {
-      const height = Math.max(1, Math.round(bitmap.height * width / bitmap.width));
-      if (width > bitmap.width || height > 16383) break;
-      outputs.push(await createVariant(bitmap, `web-${width}.webp`, 'image/webp', width, height, false));
+    const width = thumbnail ? Math.max(1, Math.round(bitmap.width * ratio)) : side;
+    const height = thumbnail ? Math.max(1, Math.round(bitmap.height * ratio)) : side;
+    const original = selectedEffect === 'none' ? null
+      : await createVariant(bitmap, 'Original', 'image/png', width, height, !thumbnail);
+    const edited = applyEffect(bitmap, selectedEffect, level);
+    const outputs = [await createVariant(edited,
+      thumbnail ? 'thumbnail.jpg' : 'preview.webp',
+      thumbnail ? 'image/jpeg' : 'image/webp', width, height, !thumbnail)];
+    if (!thumbnail) {
+      for (const candidateWidth of [640, 1280, 1920]) {
+        const candidateHeight = Math.max(1, Math.round(bitmap.height * candidateWidth / bitmap.width));
+        if (candidateWidth > bitmap.width || candidateHeight > 16383) break;
+        outputs.push(await createVariant(edited, `web-${candidateWidth}.webp`, 'image/webp',
+          candidateWidth, candidateHeight, false));
+      }
     }
-    return outputs;
+    return {original, outputs};
   } finally {
     bitmap.close();
   }
 }
 
-function card(output) {
+function card(output, comparisonLabel) {
   const url = URL.createObjectURL(output.blob);
   urls.push(url);
   const figure = document.createElement('figure');
   figure.className = 'output-card';
   const preview = document.createElement('img');
   preview.src = url;
-  preview.alt = output.name;
+  preview.alt = comparisonLabel ?? output.name;
   const label = document.createElement('figcaption');
-  label.textContent = `${output.name} · ${output.width} × ${output.height}`;
+  label.textContent = comparisonLabel ?? `${output.name} · ${output.width} × ${output.height}`;
+  figure.append(preview, label);
+  if (comparisonLabel) return figure;
   const link = document.createElement('a');
   link.href = url;
   link.download = output.name;
   link.textContent = 'Download';
   link.setAttribute('aria-label', `Download ${output.name}`);
-  figure.append(preview, label, link);
+  figure.append(link);
   return figure;
 }
 
 async function processImage(getFile) {
   for (const control of form.elements) control.disabled = true;
   gallery.replaceChildren();
+  comparison.hidden = true;
+  comparisonImages.replaceChildren();
   urls.forEach(url => URL.revokeObjectURL(url));
   urls = [];
   placeholder.hidden = true;
   delete status.dataset.error;
   status.textContent = 'Processing image…';
   try {
-    const outputs = await variants(await getFile(), preset.value);
-    gallery.replaceChildren(...outputs.map(card));
+    const {original, outputs} = await variants(await getFile(), preset.value, effect.value, +strength.value);
+    gallery.replaceChildren(...outputs.map(output => card(output)));
+    if (original) {
+      const effectName = effect.selectedOptions[0].text;
+      comparisonImages.append(card(original, 'Original'), card(outputs[0], effectName));
+      comparison.hidden = false;
+    }
     status.textContent = outputs.length === 1 ? '1 image ready.' : `${outputs.length} images ready.`;
   } catch (error) {
     status.dataset.error = '';
@@ -108,6 +129,12 @@ async function processImage(getFile) {
   }
 }
 
+effect.addEventListener('change', () => {
+  document.querySelector('#strength-control').hidden = !adjustableEffects.has(effect.value);
+});
+strength.addEventListener('input', () => {
+  document.querySelector('#strength-value').value = strength.value;
+});
 preset.addEventListener('change', () => {
   document.querySelector('#preset-description').textContent = preset.value === 'thumbnail'
     ? 'A JPEG that fits within 256 × 256 pixels.'

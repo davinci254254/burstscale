@@ -36,6 +36,19 @@
                 <option value="web-gallery">Web Gallery</option>
                 <option value="thumbnail">Thumbnail</option>
               </select>
+              <label for="effect" class="preset-label">Effect</label>
+              <select id="effect" name="effect">
+                <option value="none">None</option>
+                <option value="grayscale">Grayscale</option>
+                <option value="gaussian-blur">Gaussian blur</option>
+                <option value="sharpen">Sharpen</option>
+                <option value="edge-detection">Edge detection</option>
+                <option value="pixelate">Pixelate</option>
+              </select>
+              <div id="strength-control" hidden>
+                <label for="strength" class="preset-label">Strength <output id="strength-value">4</output></label>
+                <input id="strength" name="strength" type="range" min="1" max="10" value="4">
+              </div>
               <p id="preset-description" class="feedback">A square preview and WebP images at up to three widths.</p>
               <div class="upload-actions">
                 <button class="btn-primary" type="submit">Process image</button>
@@ -58,6 +71,10 @@
           <section class="panel" id="results-panel" aria-labelledby="results-title">
             <div class="panel-heading"><div><h2 id="results-title">Results</h2></div></div>
             <p class="empty-state" id="placeholder">Process an image to preview and download the results.</p>
+            <section id="comparison" hidden aria-labelledby="comparison-title">
+              <h3 id="comparison-title">Before and after</h3>
+              <div id="comparison-images" class="comparison-images"></div>
+            </section>
             <div id="gallery" class="output-gallery"></div>
           </section>
         </div>
