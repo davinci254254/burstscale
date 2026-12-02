@@ -1,1 +1,1 @@
-export const ec2DemoUrl = 'https://cc1489b28e8c48.app.lhr.life';
+export const ec2DemoUrl = 'https://goal-arrives-counting-stockings.trycloudflare.com';

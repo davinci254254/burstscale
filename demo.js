@@ -1,20 +1,20 @@
 import { adjustableEffects, applyEffect } from './effects.js';
 import { sampleImage } from './samples.js';
+import {addLocalJob, refreshLocalJobs, showOutputs} from './dashboard.js';
 
 const form = document.querySelector('#process-form');
 const input = document.querySelector('#file');
 const preset = document.querySelector('#preset');
 const effect = document.querySelector('#effect');
 const strength = document.querySelector('#strength');
-const comparison = document.querySelector('#comparison');
-const comparisonImages = document.querySelector('#comparison-images');
 const sampleButton = document.querySelector('#sample');
 const sampleChoice = document.querySelector('#sample-image');
 const status = document.querySelector('#status');
-const gallery = document.querySelector('#gallery');
-const placeholder = document.querySelector('#placeholder');
+const selected = document.querySelector('#selected-files');
+const dropzone = document.querySelector('#dropzone');
 const acceptedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
-let urls = [];
+let selectedFiles = [];
+let processing = false;
 
 function createVariant(bitmap, name, type, width, height, crop) {
   const canvas = document.createElement('canvas');
@@ -80,51 +80,46 @@ async function variants(file, recipe, selectedEffect, level) {
   }
 }
 
-function card(output, comparisonLabel) {
-  const url = URL.createObjectURL(output.blob);
-  urls.push(url);
-  const figure = document.createElement('figure');
-  figure.className = 'output-card';
-  const preview = document.createElement('img');
-  preview.src = url;
-  preview.alt = comparisonLabel ?? output.name;
-  const label = document.createElement('figcaption');
-  label.textContent = comparisonLabel ?? `${output.name} · ${output.width} × ${output.height}`;
-  figure.append(preview, label);
-  if (comparisonLabel) return figure;
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = output.name;
-  link.textContent = 'Download';
-  link.setAttribute('aria-label', `Download ${output.name}`);
-  figure.append(link);
-  return figure;
+function selectFiles(files) {
+  selectedFiles = [...files];
+  selected.textContent = selectedFiles.length
+    ? `${selectedFiles.length} ${selectedFiles.length === 1 ? 'file' : 'files'} selected` : 'No files selected';
 }
 
-async function processImage(getFile) {
+async function processImages(files, sample = false) {
+  if (processing) return;
+  processing = true;
   for (const control of form.elements) control.disabled = true;
-  gallery.replaceChildren();
-  comparison.hidden = true;
-  comparisonImages.replaceChildren();
-  urls.forEach(url => URL.revokeObjectURL(url));
-  urls = [];
-  placeholder.hidden = true;
+
+  const options = {preset: preset.value, effect: effect.value, strength: Number(strength.value)};
+  let completed = 0;
+  let first;
   delete status.dataset.error;
-  status.textContent = 'Processing image…';
   try {
-    const {original, outputs} = await variants(await getFile(), preset.value, effect.value, +strength.value);
-    gallery.replaceChildren(...outputs.map(output => card(output)));
-    if (original) {
-      const effectName = effect.selectedOptions[0].text;
-      comparisonImages.append(card(original, 'Original'), card(outputs[0], effectName));
-      comparison.hidden = false;
+    for (const [index, file] of files.entries()) {
+      const job = {
+        ...options, id: crypto.randomUUID(), source: 'Browser', created: Date.now(),
+        filename: sample ? sampleChoice.selectedOptions[0].text : file.name,
+        status: 'running',
+      };
+      addLocalJob(job);
+      status.textContent = `Processing image ${index + 1} of ${files.length}…`;
+      try {
+        Object.assign(job, await variants(file, job.preset, job.effect, job.strength), {status: 'completed'});
+        completed++;
+        first ??= job;
+      } catch (error) {
+        Object.assign(job, {status: 'failed', error: error.message});
+      }
+      refreshLocalJobs();
     }
-    status.textContent = outputs.length === 1 ? '1 image ready.' : `${outputs.length} images ready.`;
-  } catch (error) {
-    status.dataset.error = '';
-    status.textContent = error.message;
-    placeholder.hidden = false;
+    const failures = files.length - completed;
+    status.textContent = `${completed} ${completed === 1 ? 'image' : 'images'} processed.` +
+      (failures ? ` ${failures} failed. See Recent Jobs.` : '');
+    if (failures) status.dataset.error = '';
+    if (files.length === 1 && first) showOutputs(first);
   } finally {
+    processing = false;
     for (const control of form.elements) control.disabled = false;
   }
 }
@@ -135,17 +130,43 @@ effect.addEventListener('change', () => {
 strength.addEventListener('input', () => {
   document.querySelector('#strength-value').value = strength.value;
 });
-preset.addEventListener('change', () => {
-  document.querySelector('#preset-description').textContent = preset.value === 'thumbnail'
-    ? 'A JPEG that fits within 256 × 256 pixels.'
-    : 'A square preview and WebP images at up to three widths.';
-});
-form.addEventListener('submit', event => {
+dropzone.addEventListener('click', () => input.click());
+dropzone.addEventListener('dragover', event => {
   event.preventDefault();
-  const [file] = input.files;
-  if (file) processImage(() => file);
+  if (!processing) dropzone.classList.add('dragover');
+});
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', event => {
+  event.preventDefault();
+  dropzone.classList.remove('dragover');
+  if (!processing) {
+    input.value = '';
+    selectFiles(event.dataTransfer.files);
+  }
+});
+input.addEventListener('change', () => selectFiles(input.files));
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (processing) return;
+  if (!selectedFiles.length) {
+    status.textContent = 'Select at least one image to process.';
+    status.dataset.error = '';
+    return;
+  }
+  await processImages(selectedFiles);
+  input.value = '';
+  selectFiles([]);
 });
 
-sampleButton.addEventListener('click', () => {
-  processImage(() => sampleImage(sampleChoice.value));
+sampleButton.addEventListener('click', async () => {
+  if (processing) return;
+  sampleButton.disabled = true;
+  try {
+    await processImages([await sampleImage(sampleChoice.value)], true);
+  } catch (error) {
+    status.textContent = error.message;
+    status.dataset.error = '';
+  } finally {
+    sampleButton.disabled = false;
+  }
 });
