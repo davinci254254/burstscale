@@ -8,6 +8,7 @@
   <title>BurstScale | Image processing demo</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="demo.js"></script>
+  <script type="module" src="cloud-batches.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -67,6 +68,17 @@
               </div>
               <p class="feedback" id="status" role="status"></p>
             </form>
+            <section id="cloud-batches" aria-labelledby="cloud-batches-title">
+              <h3 id="cloud-batches-title">EC2 sample batches</h3>
+              <p>Use the preset, effect, and strength above to run a batch on the EC2 worker.</p>
+              <div class="upload-actions">
+                <button class="btn-secondary" type="button" data-count="20" disabled>Queue 20 on EC2</button>
+                <button class="btn-secondary" type="button" data-count="60" disabled>Queue 60 on EC2</button>
+                <button class="btn-secondary" type="button" data-count="100" disabled>Queue 100 on EC2</button>
+              </div>
+              <progress id="cloud-progress" aria-label="EC2 batch progress" hidden></progress>
+              <p class="feedback" id="cloud-status" role="status">Checking EC2 availability…</p>
+            </section>
           </section>
           <section class="panel" id="results-panel" aria-labelledby="results-title">
             <div class="panel-heading"><div><h2 id="results-title">Results</h2></div></div>
