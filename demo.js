@@ -1,6 +1,6 @@
 import { adjustableEffects, applyEffect } from './effects.js';
 import { sampleImage } from './samples.js';
-import {addLocalJob, refreshLocalJobs, showOutputs} from './dashboard.js';
+import {addLocalJob, refreshLocalJobs, showOutputs} from './dashboard.js?v=3';
 
 const form = document.querySelector('#process-form');
 const input = document.querySelector('#file');

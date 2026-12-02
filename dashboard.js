@@ -1,4 +1,4 @@
-import {ec2DemoUrl} from './cloud-config.js';
+import {ec2DemoUrl} from './cloud-config.js?v=3';
 
 const $ = id => document.getElementById(id);
 const effectNames = Object.fromEntries([...$('effect').options].map(option => [option.value, option.text]));

@@ -1,5 +1,5 @@
-import {ec2DemoUrl} from './cloud-config.js';
-import {updateCloud} from './dashboard.js';
+import {ec2DemoUrl} from './cloud-config.js?v=3';
+import {updateCloud} from './dashboard.js?v=3';
 
 const buttons = document.querySelectorAll('#cloud-batches button[data-count]');
 const status = document.querySelector('#cloud-status');
